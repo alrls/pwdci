@@ -7,7 +7,7 @@
     "./packages/*"
   ],
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "echo \"Error: no test specified, who needs tests after all?\" && exit 1"
   },
   "author": "",
   "license": "ISC",

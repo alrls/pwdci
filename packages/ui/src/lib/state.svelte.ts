@@ -5,11 +5,15 @@ import { Version } from './types/version';
 interface State {
   version: Version;
   theme: ThemeName;
+  passwordLength?: number;
+  useSpecialSymbols?: boolean;
 }
 
 const defaultState: State = {
   version: Version.V0,
-  theme: ThemeName.DARK,
+  theme: ThemeName.LIGHT,
+  passwordLength: 14,
+  useSpecialSymbols: true,
 } as const;
 
 const lsState = LocalStorageService.getStateItem() || {};
