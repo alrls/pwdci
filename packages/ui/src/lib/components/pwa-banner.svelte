@@ -12,7 +12,7 @@
     description = 'Install PwdCi as a PWA to get one-tap access from your home screen.',
     actionText = 'Show how',
     onActionClick,
-    compact = false
+    compact = false,
   }: Props = $props();
 </script>
 
@@ -78,4 +78,3 @@
     opacity: 0.8;
   }
 </style>
-

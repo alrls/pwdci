@@ -1,10 +1,17 @@
 <script lang="ts">
+  import QRCode from 'qrcode';
   import GeneratorHeader from './generator-header.svelte';
   import InputField from './input-field.svelte';
   import PreviewCard from './preview-card.svelte';
   import SecurityScore from './security-score.svelte';
   import TechPanel from './tech-panel.svelte';
-  import { messageCircleIcon, atSignIcon, copyIcon, checkIcon, qrCodeIcon } from '$lib/svg';
+  import {
+    messageCircleIcon,
+    atSignIcon,
+    copyIcon,
+    checkIcon,
+    qrCodeIcon,
+  } from '$lib/svg';
   import { checkCircle2Icon, infoIcon, sparklesIcon } from '$lib/svg';
 
   interface Props {
@@ -13,10 +20,15 @@
     generatedPassword?: string;
     passwordLength?: number;
     useSpecialSymbols?: boolean;
+    randomizePasswordLength?: boolean;
     onGenerate?: () => void;
-    onSuggestionClick?: (field: 'phrase' | 'descriptor', suggestion: string) => void;
+    onSuggestionClick?: (
+      field: 'phrase' | 'descriptor',
+      suggestion: string,
+    ) => void;
     onPasswordLengthChange?: (length: number) => void;
     onSpecialSymbolsChange?: (use: boolean) => void;
+    onRandomizePasswordLengthChange?: (value: boolean) => void;
     onPhraseChange?: (phrase: string) => void;
     onDescriptorChange?: (descriptor: string) => void;
     onCopy?: () => void;
@@ -26,17 +38,19 @@
   let {
     phrase = '',
     descriptor = '',
-    generatedPassword = 'mMlp!24_INST',
-    passwordLength = 14,
+    generatedPassword = '',
+    passwordLength = 16,
     useSpecialSymbols = true,
+    randomizePasswordLength = true,
     onGenerate,
     onSuggestionClick,
     onPasswordLengthChange,
     onSpecialSymbolsChange,
+    onRandomizePasswordLengthChange,
     onPhraseChange,
     onDescriptorChange,
     onCopy,
-    onGenerateQR
+    onGenerateQR,
   }: Props = $props();
 
   let copied = $state(false);
@@ -46,8 +60,12 @@
   let phraseBlurred = $state(false);
   let descriptorBlurred = $state(false);
 
+  const hasInputText = $derived(
+    phrase.trim().length > 0 && descriptor.trim().length > 0,
+  );
+
   async function handleCopyPassword() {
-    if (!generatedPassword) return;
+    if (!hasInputText || !generatedPassword) return;
     try {
       await navigator.clipboard.writeText(generatedPassword);
       copied = true;
@@ -62,6 +80,8 @@
   }
 
   async function handleGenerateQR() {
+    if (!hasInputText) return;
+
     if (showQRCode) {
       showQRCode = false;
       qrCodeDataUrl = null;
@@ -71,8 +91,6 @@
     if (!generatedPassword) return;
 
     try {
-      // Generate QR code using a simple approach
-      // For production, you'd want to use a library like 'qrcode' or 'qrcode-generator'
       const qrCode = await generateQRCode(generatedPassword);
       qrCodeDataUrl = qrCode;
       showQRCode = true;
@@ -83,67 +101,24 @@
   }
 
   async function generateQRCode(text: string): Promise<string> {
-    // Simple QR code generation using a data URL approach
-    // In production, use a proper QR code library
-    const size = 200;
-    const canvas = document.createElement('canvas');
-    canvas.width = size;
-    canvas.height = size;
-    const ctx = canvas.getContext('2d');
-    
-    if (!ctx) throw new Error('Could not get canvas context');
-    
-    // White background
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(0, 0, size, size);
-    
-    // Simple pattern (in production, use a QR code library)
-    // For now, we'll create a simple placeholder pattern
-    ctx.fillStyle = '#000000';
-    const cellSize = size / 25;
-    
-    // Create a simple pattern that represents the password
-    for (let i = 0; i < 25; i++) {
-      for (let j = 0; j < 25; j++) {
-        const hash = (i * 25 + j + text.charCodeAt((i * 25 + j) % text.length)) % 3;
-        if (hash === 0) {
-          ctx.fillRect(i * cellSize, j * cellSize, cellSize, cellSize);
-        }
-      }
-    }
-    
-    // Add corner markers (QR code style)
-    ctx.fillStyle = '#000000';
-    // Top-left
-    ctx.fillRect(0, 0, cellSize * 7, cellSize * 7);
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(cellSize, cellSize, cellSize * 5, cellSize * 5);
-    ctx.fillStyle = '#000000';
-    ctx.fillRect(cellSize * 2, cellSize * 2, cellSize * 3, cellSize * 3);
-    
-    // Top-right
-    ctx.fillStyle = '#000000';
-    ctx.fillRect(size - cellSize * 7, 0, cellSize * 7, cellSize * 7);
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(size - cellSize * 6, cellSize, cellSize * 5, cellSize * 5);
-    ctx.fillStyle = '#000000';
-    ctx.fillRect(size - cellSize * 5, cellSize * 2, cellSize * 3, cellSize * 3);
-    
-    // Bottom-left
-    ctx.fillStyle = '#000000';
-    ctx.fillRect(0, size - cellSize * 7, cellSize * 7, cellSize * 7);
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(cellSize, size - cellSize * 6, cellSize * 5, cellSize * 5);
-    ctx.fillStyle = '#000000';
-    ctx.fillRect(cellSize * 2, size - cellSize * 5, cellSize * 3, cellSize * 3);
-    
-    return canvas.toDataURL('image/png');
+    return QRCode.toDataURL(text, {
+      width: 200,
+      margin: 1,
+      errorCorrectionLevel: 'M',
+      color: {
+        dark: '#000000',
+        light: '#ffffff',
+      },
+    });
   }
 
   function validatePhrase(value: string): { valid: boolean; error?: string } {
-    const words = value.trim().split(/\s+/).filter(w => w.length > 0);
+    const words = value
+      .trim()
+      .split(/\s+/)
+      .filter((w) => w.length > 0);
     const wordCount = words.length;
-    
+
     if (value.trim().length === 0) {
       return { valid: false, error: 'Phrase is required' };
     }
@@ -156,53 +131,119 @@
     return { valid: true };
   }
 
-  function validateDescriptor(value: string): { valid: boolean; error?: string } {
+  function validateDescriptor(value: string): {
+    valid: boolean;
+    error?: string;
+  } {
     const length = value.trim().length;
-    
+
     if (length === 0) {
       return { valid: false, error: 'Descriptor is required' };
     }
     if (length > 40) {
-      return { valid: false, error: 'Descriptor must be at most 40 characters' };
+      return {
+        valid: false,
+        error: 'Descriptor must be at most 40 characters',
+      };
     }
     return { valid: true };
   }
 
-  const phraseValidation = $derived(phraseBlurred ? validatePhrase(phrase) : { valid: true });
-  const descriptorValidation = $derived(descriptorBlurred ? validateDescriptor(descriptor) : { valid: true });
+  const phraseValidation = $derived(
+    phraseBlurred ? validatePhrase(phrase) : { valid: true },
+  );
+  const descriptorValidation = $derived(
+    descriptorBlurred ? validateDescriptor(descriptor) : { valid: true },
+  );
 
   const phraseValidations = $derived(() => {
     const validations = [];
     if (phraseValidation.valid) {
-      validations.push({ icon: checkCircle2Icon, text: 'Phrase length is valid.', iconColor: 'var(--primary)' });
+      validations.push({
+        icon: checkCircle2Icon,
+        text: 'Phrase length is valid.',
+        iconColor: 'var(--primary)',
+      });
     } else {
-      validations.push({ icon: infoIcon, text: phraseValidation.error || 'Invalid phrase', iconColor: 'var(--destructive-foreground)' });
+      validations.push({
+        icon: infoIcon,
+        text: phraseValidation.error || 'Invalid phrase',
+        iconColor: 'var(--destructive-foreground)',
+      });
     }
-    validations.push({ icon: infoIcon, text: 'Avoid real names for extra safety.', iconColor: 'var(--warning-foreground)' });
+    validations.push({
+      icon: infoIcon,
+      text: 'Avoid real names for extra safety.',
+      iconColor: 'var(--warning-foreground)',
+    });
     return validations;
   });
 
   const descriptorValidations = $derived(() => {
     const validations = [];
     if (descriptorValidation.valid) {
-      validations.push({ icon: checkCircle2Icon, text: 'Descriptor is within range.', iconColor: 'var(--primary)' });
+      validations.push({
+        icon: checkCircle2Icon,
+        text: 'Descriptor is within range.',
+        iconColor: 'var(--primary)',
+      });
     } else {
-      validations.push({ icon: infoIcon, text: descriptorValidation.error || 'Invalid descriptor', iconColor: 'var(--destructive-foreground)' });
+      validations.push({
+        icon: infoIcon,
+        text: descriptorValidation.error || 'Invalid descriptor',
+        iconColor: 'var(--destructive-foreground)',
+      });
     }
-    validations.push({ icon: sparklesIcon, text: 'Short and memorable works best.', iconColor: 'var(--accent-foreground)' });
+    validations.push({
+      icon: sparklesIcon,
+      text: 'Short and memorable works best.',
+      iconColor: 'var(--accent-foreground)',
+    });
     return validations;
+  });
+
+  $effect(() => {
+    if (hasInputText && generatedPassword) return;
+    showQRCode = false;
+    qrCodeDataUrl = null;
+  });
+
+  // Keep QR bitmap in sync whenever password (or visibility) changes while open.
+  $effect(() => {
+    if (!showQRCode || !generatedPassword) return;
+
+    const text = generatedPassword;
+    let cancelled = false;
+
+    generateQRCode(text)
+      .then((url) => {
+        if (cancelled) return;
+        qrCodeDataUrl = url;
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        console.error('Failed to regenerate QR code:', err);
+        qrCodeDataUrl = null;
+      });
+
+    return () => {
+      cancelled = true;
+    };
   });
 </script>
 
 <main class="adaptive-layout">
-  <section class="left-column-section">
-    <GeneratorHeader />
+  <div class="generator-columns-wrapper">
+    <section class="left-column-section">
+      <GeneratorHeader />
     <div class="inputs-container">
       <InputField
         label="Password phrase"
         value={phrase}
         placeholder="my mom loves pancake"
-        counter={phrase ? `${phrase.split(' ').length} / 40 words` : '0 / 40 words'}
+        counter={phrase
+          ? `${phrase.split(' ').length} / 40 words`
+          : '0 / 40 words'}
         helperText="Use 3–40 words, avoid personal data."
         rangeText="3–40 words"
         icon={messageCircleIcon}
@@ -212,7 +253,8 @@
         variant="desktop"
         suggestions={['random lyric', 'inside joke', 'made-up story']}
         validations={phraseValidations()}
-        onSuggestionClick={(suggestion) => onSuggestionClick?.('phrase', suggestion)}
+        onSuggestionClick={(suggestion) =>
+          onSuggestionClick?.('phrase', suggestion)}
         onInput={(value) => {
           onPhraseChange?.(value);
         }}
@@ -225,7 +267,9 @@
         label="Descriptor"
         value={descriptor}
         placeholder="inst"
-        counter={descriptor ? `${descriptor.length} / 40 chars` : '0 / 40 chars'}
+        counter={descriptor
+          ? `${descriptor.length} / 40 chars`
+          : '0 / 40 chars'}
         helperText="Describe where this password will be used."
         rangeText="1–40 characters"
         icon={atSignIcon}
@@ -235,7 +279,8 @@
         variant="desktop"
         suggestions={['email', 'bank', 'work', 'streaming']}
         validations={descriptorValidations()}
-        onSuggestionClick={(suggestion) => onSuggestionClick?.('descriptor', suggestion)}
+        onSuggestionClick={(suggestion) =>
+          onSuggestionClick?.('descriptor', suggestion)}
         onInput={(value) => {
           onDescriptorChange?.(value);
         }}
@@ -252,8 +297,8 @@
         </label>
         <input
           type="range"
-          min="8"
-          max="64"
+          min="4"
+          max="41"
           value={passwordLength}
           class="length-slider"
           oninput={(e) => {
@@ -266,8 +311,8 @@
           }}
         />
         <div class="option-range">
-          <span>8</span>
-          <span>64</span>
+          <span>4</span>
+          <span>41</span>
         </div>
       </div>
 
@@ -275,27 +320,48 @@
         <label class="checkbox-label">
           <input
             type="checkbox"
-            checked={useSpecialSymbols}
-            onchange={(e) => onSpecialSymbolsChange?.(e.currentTarget.checked)}
+            checked={randomizePasswordLength}
+            onchange={(e) =>
+              onRandomizePasswordLengthChange?.(e.currentTarget.checked)}
+            class="checkbox-input"
+          />
+          <span class="checkbox-text">Randomize password length</span>
+        </label>
+      </div>
+
+      <div class="option-group">
+        <label class="checkbox-label">
+          <input
+            type="checkbox"
+            checked={true}
+            disabled
             class="checkbox-input"
           />
           <span class="checkbox-text">Advanced special symbols</span>
         </label>
       </div>
     </div>
-  </section>
+    </section>
 
-  <section class="middle-column-section">
-    <SecurityScore password={generatedPassword} passwordLength={passwordLength} useSpecialSymbols={useSpecialSymbols} />
-    
-    <PreviewCard 
-      password={generatedPassword} 
-      length={generatedPassword.length} 
-      variant="desktop" 
-      onCopy={onCopy}
+    <section class="middle-column-section">
+    <SecurityScore
+      passwordLength={generatedPassword ? generatedPassword.length : passwordLength}
+      {useSpecialSymbols}
     />
-    
-    <button class="copy-password-btn" onclick={handleCopyPassword}>
+
+    <PreviewCard
+      password={generatedPassword}
+      length={generatedPassword ? generatedPassword.length : passwordLength}
+      variant="desktop"
+      disabled={!hasInputText}
+      {onCopy}
+    />
+
+    <button
+      class="copy-password-btn"
+      onclick={handleCopyPassword}
+      disabled={!hasInputText || !generatedPassword}
+    >
       <div class="icon-wrapper">
         {#if copied}
           {@html checkIcon}
@@ -305,9 +371,13 @@
       </div>
       Copy password
     </button>
-    
+
     <div class="qr-code-container">
-      <button class="qr-code-btn {showQRCode ? 'expanded' : ''}" onclick={handleGenerateQR}>
+      <button
+        class="qr-code-btn {showQRCode ? 'expanded' : ''}"
+        onclick={handleGenerateQR}
+        disabled={!hasInputText || !generatedPassword}
+      >
         {@html qrCodeIcon}
         <span>Create QR code</span>
       </button>
@@ -317,9 +387,10 @@
         </div>
       {/if}
     </div>
-  </section>
+    </section>
+  </div>
 
-  <section class="right-column-section">
+  <section class="tech-panel-section">
     <TechPanel />
   </section>
 </main>
@@ -329,47 +400,60 @@
     flex: 1;
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: var(--space-4);
     padding: 0;
     width: 100%;
     max-width: 100%;
     overflow-x: hidden;
   }
 
+  .generator-columns-wrapper {
+    width: 100%;
+    max-width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .tech-panel-section {
+    width: 100%;
+    max-width: 100%;
+    margin-top: var(--space-6);
+  }
+
   .left-column-section {
     background-color: var(--card);
     border-radius: var(--radius-lg);
     border: 1px solid var(--border);
-    padding: 20px;
+    padding: var(--space-4);
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: var(--space-3);
     margin-top: 0;
     width: 100%;
     max-width: 100%;
     box-sizing: border-box;
   }
 
-  .middle-column-section,
-  .right-column-section {
+  .middle-column-section {
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: var(--space-4);
     width: 100%;
     max-width: 100%;
     box-sizing: border-box;
   }
 
+  @media (max-width: 1023px) {
+    .middle-column-section {
+      flex-direction: column-reverse;
+    }
+  }
+
   .inputs-container {
     display: flex;
     flex-direction: column;
-    gap: 16px;
-  }
-
-  .middle-column-section {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
+    gap: var(--space-4);
   }
 
   .copy-password-btn {
@@ -385,13 +469,18 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 8px;
+    gap: var(--space-2);
     cursor: pointer;
     transition: opacity 0.2s;
   }
 
   .copy-password-btn:hover {
     opacity: 0.9;
+  }
+
+  .copy-password-btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
   }
 
   .copy-password-btn .icon-wrapper {
@@ -410,7 +499,7 @@
   .qr-code-container {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: var(--space-3);
   }
 
   .qr-code-btn {
@@ -426,7 +515,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 6px;
+    gap: var(--space-2);
     cursor: pointer;
     transition: all 0.3s ease;
   }
@@ -438,6 +527,17 @@
   .qr-code-btn:hover {
     background-color: var(--muted);
     color: var(--foreground);
+    border-color: var(--border);
+  }
+
+  .qr-code-btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  .qr-code-btn:disabled:hover {
+    background-color: transparent;
+    color: var(--muted-foreground);
     border-color: var(--border);
   }
 
@@ -458,7 +558,7 @@
     display: flex;
     justify-content: center;
     align-items: center;
-    padding: 16px;
+    padding: var(--space-4);
     background-color: var(--card);
     border-radius: var(--radius-lg);
     border: 1px solid var(--border);
@@ -492,8 +592,8 @@
   .generate-row {
     display: flex;
     flex-direction: column;
-    gap: 6px;
-    margin-top: 4px;
+    gap: var(--space-2);
+    margin-top: var(--space-1);
   }
 
   .generate-subtext {
@@ -507,16 +607,16 @@
     background-color: var(--background);
     border-radius: var(--radius-lg);
     border: 1px solid var(--border);
-    padding: 12px;
+    padding: var(--space-3);
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: var(--space-3);
   }
 
   .option-group {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: var(--space-2);
   }
 
   .option-label {
@@ -567,7 +667,7 @@
   .checkbox-label {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--space-2);
     cursor: pointer;
     font-size: var(--font-size-sm);
     font-family: var(--font-family-body);
@@ -585,54 +685,47 @@
     user-select: none;
   }
 
-  .right-column-section {
-    display: flex;
-    width: 100%;
-    max-width: 100%;
-  }
-
   /* Tablet */
   @media (min-width: 768px) and (max-width: 1023px) {
-    .adaptive-layout {
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-      padding: 0;
+    .generator-columns-wrapper {
+      width: 100%;
+      min-width: 0;
     }
 
     .left-column-section,
-    .middle-column-section,
-    .right-column-section {
+    .middle-column-section {
       width: 100%;
       min-width: 0;
     }
   }
 
-  /* Desktop */
+  /* Desktop: center the two main columns vertically and put tech panel below */
   @media (min-width: 1024px) {
     .adaptive-layout {
+      flex: 1;
+    }
+
+    .generator-columns-wrapper {
       display: grid;
-      grid-template-columns: minmax(280px, 1fr) minmax(280px, 1fr) minmax(280px, 1fr);
-      gap: 20px;
+      grid-template-columns: minmax(280px, 1fr) minmax(280px, 1fr);
+      gap: var(--space-4);
       align-items: start;
-      padding: 0;
+      max-width: 960px;
+      margin: auto;
       width: 100%;
-      max-width: 100%;
-      overflow-x: hidden;
     }
 
     .left-column-section,
-    .middle-column-section,
-    .right-column-section {
+    .middle-column-section {
       min-width: 0;
       max-width: 100%;
-      margin-top: 0;
-      padding-top: 0;
       box-sizing: border-box;
     }
 
-    .right-column-section {
-      display: flex;
+    .tech-panel-section {
+      max-width: 960px;
+      margin: 0 auto;
+      width: 100%;
     }
   }
 </style>

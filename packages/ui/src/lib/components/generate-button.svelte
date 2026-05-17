@@ -57,6 +57,4 @@
     font-size: 20px;
     color: currentColor;
   }
-
 </style>
-

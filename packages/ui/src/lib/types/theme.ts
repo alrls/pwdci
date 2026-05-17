@@ -11,6 +11,7 @@ export interface Theme {
 }
 
 export enum ThemeName {
+  SYSTEM = 'system',
   DARK = 'dark',
   LIGHT = 'light',
 }

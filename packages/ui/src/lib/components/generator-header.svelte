@@ -8,7 +8,7 @@
   let {
     title = 'Generate from a phrase',
     description = 'Type a sentence you can remember and a short descriptor like a service name. PwdCi turns it into a strong password.',
-    badgeText = 'Phrase + descriptor'
+    badgeText = 'Phrase + descriptor',
   }: Props = $props();
 </script>
 
@@ -28,14 +28,14 @@
   .generator-header {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: var(--space-2);
   }
 
   .generator-title-row {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 12px;
+    gap: var(--space-3);
   }
 
   .generator-heading {
@@ -45,7 +45,7 @@
   }
 
   .generator-badge {
-    padding: 3px 8px;
+    padding: var(--space-1) var(--space-2);
     border-radius: var(--radius-xl);
     background-color: var(--secondary);
     color: var(--secondary-foreground);
@@ -61,4 +61,3 @@
     color: var(--muted-foreground);
   }
 </style>
-

@@ -8,25 +8,39 @@
     features?: string;
     loadingProgress?: number;
     variant?: 'desktop' | 'mobile';
+    disabled?: boolean;
     onCopy?: () => void;
   }
 
   let {
-    password = 'mMlp!24_INST',
+    password = '',
     strength = 'strong',
-    length = 12,
+    length = 16,
     features = 'Symbols, numbers, case mix',
     loadingProgress = 64,
     variant = 'desktop',
-    onCopy
+    disabled = false,
+    onCopy,
   }: Props = $props();
 
   let copied = $state(false);
   let copyTimeout: ReturnType<typeof setTimeout> | null = null;
   let hidePassword = $state(true); // Enabled by default
 
-  const strengthColor = $derived(strength === 'strong' ? '#22c55e' : strength === 'medium' ? '#f59e0b' : '#ef4444');
-  const displayedPassword = $derived(hidePassword ? '*'.repeat(length || 12) : password);
+  const strengthColor = $derived(
+    strength === 'strong'
+      ? '#22c55e'
+      : strength === 'medium'
+        ? '#f59e0b'
+        : '#ef4444',
+  );
+  const displayedPassword = $derived(
+    disabled
+      ? 'Enter phrase and descriptor'
+      : hidePassword
+        ? '*'.repeat(length || 12)
+        : password,
+  );
 
   async function handleCopy() {
     if (!password) return;
@@ -44,11 +58,12 @@
   }
 </script>
 
-<div class="preview-card {variant}">
+<div class="preview-card {variant} {disabled ? 'disabled' : ''}">
   <div class="preview-top-row">
     <div>Preview</div>
     <button
       class="hide-password-btn"
+      disabled={disabled}
       onclick={() => {
         hidePassword = !hidePassword;
       }}
@@ -75,19 +90,23 @@
 
 <style>
   .preview-card {
-    padding: 12px 14px;
-    border-radius: 16px;
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-xl);
     background: linear-gradient(135deg, var(--primary), var(--accent));
     color: var(--primary-foreground);
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: var(--space-2);
   }
 
   .preview-card.mobile {
-    padding: 10px 12px;
-    border-radius: 14px;
-    gap: 4px;
+    padding: var(--space-3);
+    border-radius: var(--radius-lg);
+    gap: var(--space-1);
+  }
+
+  .preview-card.disabled {
+    opacity: 0.7;
   }
 
   .preview-top-row {
@@ -102,7 +121,7 @@
   .hide-password-btn {
     background: none;
     border: none;
-    padding: 4px;
+    padding: var(--space-1);
     border-radius: var(--radius-sm);
     cursor: pointer;
     display: flex;
@@ -110,12 +129,19 @@
     justify-content: center;
     color: var(--primary-foreground);
     opacity: 0.9;
-    transition: opacity 0.2s, background-color 0.2s;
+    transition:
+      opacity 0.2s,
+      background-color 0.2s;
   }
 
   .hide-password-btn:hover {
     opacity: 1;
     background-color: rgba(255, 255, 255, 0.1);
+  }
+
+  .hide-password-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
   }
 
   .hide-password-btn :global(svg) {
@@ -130,7 +156,8 @@
     letter-spacing: 0.04em;
     word-break: break-all;
     font-family: 'IBM Plex Mono', 'Courier New', monospace;
-    user-select: none;
+    user-select: text;
+    cursor: text;
   }
 
   .preview-meta-row {
@@ -142,9 +169,8 @@
     opacity: 0.9;
   }
 
-
   .loading-bar-shell {
-    margin-top: 10px;
+    margin-top: var(--space-3);
     width: 100%;
     height: 4px;
     border-radius: 999px;
@@ -157,6 +183,4 @@
     background: linear-gradient(to right, #ffffff, rgba(255, 255, 255, 0.4));
     transition: width 0.3s ease;
   }
-
 </style>
-

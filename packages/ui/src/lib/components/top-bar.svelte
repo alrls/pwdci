@@ -12,7 +12,7 @@
     showThemeToggle = true,
     themeLabel = 'Light / Dark',
     onThemeToggle,
-    onDocsClick
+    onDocsClick,
   }: Props = $props();
 </script>
 
@@ -31,7 +31,13 @@
   <div class="top-bar-right">
     <slot name="pwa" />
     {#if showThemeToggle}
-      <div class="theme-toggle" role="button" tabindex="0" on:click={onThemeToggle} on:keydown={(e) => e.key === 'Enter' && onThemeToggle?.()}>
+      <div
+        class="theme-toggle"
+        role="button"
+        tabindex="0"
+        on:click={onThemeToggle}
+        on:keydown={(e) => e.key === 'Enter' && onThemeToggle?.()}
+      >
         <div class="theme-icon">
           {@html sunMoonIcon}
         </div>
@@ -39,7 +45,13 @@
       </div>
     {/if}
     {#if onDocsClick}
-      <div class="top-link" role="button" tabindex="0" on:click={onDocsClick} on:keydown={(e) => e.key === 'Enter' && onDocsClick?.()}>
+      <div
+        class="top-link"
+        role="button"
+        tabindex="0"
+        on:click={onDocsClick}
+        on:keydown={(e) => e.key === 'Enter' && onDocsClick?.()}
+      >
         Docs
       </div>
     {/if}
@@ -51,19 +63,18 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 10px 14px;
-    border-radius: var(--radius-lg);
-    background-color: var(--card);
-    border: 1px solid var(--border);
+    padding: 0 0 var(--space-3);
     width: 100%;
     max-width: 100%;
     box-sizing: border-box;
+    flex-wrap: wrap;
+    gap: var(--space-2);
   }
 
   .top-bar-left {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: var(--space-3);
   }
 
   .app-logo-mark {
@@ -93,7 +104,7 @@
   .app-title-group {
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: var(--space-1);
   }
 
   .app-title {
@@ -111,14 +122,38 @@
   .top-bar-right {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: var(--space-3);
+  }
+
+  @media (max-width: 1023px) {
+    .top-bar {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .top-bar-right {
+      flex-direction: column;
+      align-items: flex-end;
+      gap: var(--space-2);
+    }
+
+    .theme-toggle {
+      width: auto;
+      min-width: fit-content;
+    }
+
+    .top-link {
+      width: auto;
+      display: inline;
+    }
   }
 
   .theme-toggle {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    padding: 4px 10px;
+    gap: var(--space-2);
+    padding: var(--space-1) var(--space-3);
     border-radius: var(--radius-xl);
     background-color: var(--muted);
     color: var(--muted-foreground);
@@ -162,4 +197,3 @@
     opacity: 0.8;
   }
 </style>
-

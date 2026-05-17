@@ -6,7 +6,11 @@
   let { onInstall }: Props = $props();
 </script>
 
-<button class="pwa-install-btn" on:click={onInstall} title="Install PwdCi as an app">
+<button
+  class="pwa-install-btn"
+  on:click={onInstall}
+  title="Install PwdCi as an app"
+>
   <span class="pwa-icon">📱</span>
   <span class="pwa-text">Install as App</span>
 </button>
@@ -15,32 +19,30 @@
   .pwa-install-btn {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    padding: 6px 12px;
-    border-radius: var(--radius-lg);
+    gap: var(--space-2);
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--radius-xl);
     background-color: var(--muted);
     color: var(--muted-foreground);
-    border: 1px solid var(--border);
-    font-size: var(--font-size-xs);
+    border: none;
+    font-size: var(--font-size-sm);
     font-weight: var(--font-weight-medium);
     font-family: var(--font-family-body);
     cursor: pointer;
-    transition: all 0.2s;
+    transition: opacity 0.2s;
     white-space: nowrap;
   }
 
   .pwa-install-btn:hover {
-    background-color: var(--secondary);
-    color: var(--secondary-foreground);
-    border-color: var(--primary);
+    opacity: 0.8;
   }
 
   .pwa-icon {
-    font-size: 14px;
+    font-size: 16px;
+    line-height: 1;
   }
 
   .pwa-text {
-    font-size: var(--font-size-xs);
+    font-size: var(--font-size-sm);
   }
 </style>
-

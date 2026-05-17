@@ -44,7 +44,7 @@
     onSuggestionClick,
     onInput,
     onFocus,
-    onBlur
+    onBlur,
   }: Props = $props();
 
   let isFocused = $state(focused);
@@ -57,7 +57,11 @@
       <div class="counter-pill">{counter}</div>
     {/if}
   </div>
-  <div class="input-shell {error ? 'error' : ''} {isFocused ? 'focused' : ''} {valid ? 'valid' : ''}">
+  <div
+    class="input-shell {error ? 'error' : ''} {isFocused
+      ? 'focused'
+      : ''} {valid ? 'valid' : ''}"
+  >
     <div class="input-prefix-icon">
       {@html icon}
     </div>
@@ -96,7 +100,10 @@
       {#each validations as validation}
         <div class="validation-item">
           {#if validation.icon}
-            <div class="validation-icon" style="color: {validation.iconColor || 'var(--primary)'}">
+            <div
+              class="validation-icon"
+              style="color: {validation.iconColor || 'var(--primary)'}"
+            >
               {@html validation.icon}
             </div>
           {/if}
@@ -135,10 +142,10 @@
     background-color: var(--background);
     border-radius: var(--radius-lg);
     border: 1px solid var(--border);
-    padding: 12px 12px 10px 12px;
+    padding: var(--space-3);
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: var(--space-2);
   }
 
   .input-card.mobile {
@@ -149,7 +156,7 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 8px;
+    gap: var(--space-2);
   }
 
   .input-label {
@@ -159,7 +166,7 @@
   }
 
   .counter-pill {
-    padding: 2px 8px;
+    padding: var(--space-1) var(--space-2);
     border-radius: var(--radius-xl);
     background-color: var(--muted);
     color: var(--muted-foreground);
@@ -169,18 +176,18 @@
   }
 
   .input-shell {
-    border-radius: 10px;
+    border-radius: var(--radius-md);
     background-color: var(--input);
-    padding: 8px 10px;
+    padding: var(--space-2) var(--space-3);
     display: flex;
     align-items: flex-start;
-    gap: 8px;
+    gap: var(--space-2);
     border: 1px solid transparent;
   }
 
   .input-shell.error {
-    border-color: var(--destructive-foreground);
-    background-color: var(--destructive);
+    border-color: var(--input-error-border);
+    background-color: var(--input-error-bg);
   }
 
   .input-shell.focused {
@@ -211,7 +218,7 @@
     flex: 1;
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: var(--space-1);
   }
 
   .input-field {
@@ -234,8 +241,8 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 8px;
-    margin-top: 2px;
+    gap: var(--space-2);
+    margin-top: var(--space-1);
   }
 
   .helper-text {
@@ -254,7 +261,7 @@
   .validation-row {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: var(--space-1);
     font-size: var(--font-size-xs);
     font-family: var(--font-family-body);
     color: var(--muted-foreground);
@@ -263,7 +270,7 @@
   .validation-item {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: var(--space-2);
   }
 
   .validation-icon {
@@ -279,7 +286,7 @@
   }
 
   .error-text {
-    margin-top: 4px;
+    margin-top: var(--space-1);
     font-size: var(--font-size-xs);
     font-family: var(--font-family-body);
     color: var(--destructive-foreground);
@@ -288,12 +295,12 @@
   .chip-row {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
-    margin-top: 4px;
+    gap: var(--space-2);
+    margin-top: var(--space-1);
   }
 
   .suggestion-chip {
-    padding: 4px 8px;
+    padding: var(--space-1) var(--space-2);
     border-radius: var(--radius-xl);
     background-color: var(--secondary);
     color: var(--secondary-foreground);
@@ -315,4 +322,3 @@
     outline-offset: 2px;
   }
 </style>
-

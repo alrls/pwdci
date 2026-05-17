@@ -21,8 +21,8 @@
         items: [
           'Phrase length: 3–40 words, descriptor length: 1–40 characters.',
           'Soft warnings for personal data, names, and direct reuse of existing passwords.',
-          'Client-side checks only; inputs never leave the device.'
-        ]
+          'Client-side checks only; inputs never leave the device.',
+        ],
       },
       {
         title: 'Derivation pipeline',
@@ -30,27 +30,32 @@
           'Normalize Unicode, trim whitespace, and collapse repeated spaces.',
           'Combine phrase and descriptor into a single canonical string.',
           'Run through a key-derivation function (e.g. PBKDF2, scrypt, or Argon2).',
-          'Map derived bits into a constrained alphabet and target length.'
-        ]
+          'Map derived bits into a constrained alphabet and target length.',
+        ],
       },
       {
         title: 'Security properties',
         items: [
           'Deterministic output: same inputs, same password across devices.',
           'No server storage by design; all computation can stay local.',
-          'Configurable length and alphabet enable site-specific policies.'
-        ]
-      }
+          'Configurable length and alphabet enable site-specific policies.',
+        ],
+      },
     ],
-    badges = ['Client-side only', 'Deterministic KDF', 'Zero knowledge', 'PWA-ready'],
+    badges = [
+      'Client-side only',
+      'Deterministic KDF',
+      'Zero knowledge',
+      'PWA-ready',
+    ],
     codeLines = [
       'password = derive(phrase + "::" + descriptor)',
       'bits = KDF(password, salt = "pwdci")',
-      'output = encode(bits).slice(0, length)'
-    ]
+      'output = encode(bits).slice(0, length)',
+    ],
   }: Props = $props();
 
-  let isExpanded = $state(true);
+  let isExpanded = $state(false);
 
   function toggle() {
     isExpanded = !isExpanded;
@@ -61,7 +66,11 @@
   <div class="tech-header">
     <div class="tech-title-row">
       <div class="tech-title">{title}</div>
-      <button class="toggle-btn" onclick={toggle} title={isExpanded ? 'Collapse' : 'Expand'}>
+      <button
+        class="toggle-btn"
+        onclick={toggle}
+        title={isExpanded ? 'Collapse' : 'Expand'}
+      >
         {#if isExpanded}
           {@html chevronUpIcon}
         {:else}
@@ -69,12 +78,12 @@
         {/if}
       </button>
     </div>
-    {#if subtitle}
-      <div class="tech-subtitle">{subtitle}</div>
-    {/if}
   </div>
 
   {#if isExpanded}
+    {#if subtitle}
+      <div class="tech-subtitle">{subtitle}</div>
+    {/if}
     {#each sections as section}
       <div>
         <div class="tech-section-title">{section.title}</div>
@@ -106,41 +115,42 @@
 
 <style>
   .tech-panel {
-    background-color: var(--card);
-    border-radius: var(--radius-lg);
-    border: 1px solid var(--border);
-    padding: 20px;
+    padding: var(--space-2) 0;
     display: flex;
     flex-direction: column;
-    gap: 18px;
+    gap: var(--space-3);
   }
 
   .tech-header {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: var(--space-1);
+    padding: 0;
   }
 
   .tech-title-row {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 8px;
+    gap: var(--space-2);
   }
 
   .tech-title {
     font-size: var(--font-size-xl);
     font-weight: var(--font-weight-semibold);
     font-family: var(--font-family-body);
+    color: var(--foreground);
     flex: 1;
+    letter-spacing: -0.02em;
+    line-height: 1.3;
   }
 
   .toggle-btn {
-    width: 28px;
-    height: 28px;
-    border-radius: var(--radius-md);
+    width: 24px;
+    height: 24px;
+    border-radius: var(--radius-sm);
     background-color: transparent;
-    border: 1px solid var(--border);
+    border: none;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -154,12 +164,11 @@
   .toggle-btn:hover {
     background-color: var(--muted);
     color: var(--foreground);
-    border-color: var(--border);
   }
 
   .toggle-btn :global(svg) {
-    width: 16px;
-    height: 16px;
+    width: 14px;
+    height: 14px;
   }
 
   .tech-subtitle {
@@ -172,15 +181,15 @@
     font-size: var(--font-size-base);
     font-weight: var(--font-weight-medium);
     font-family: var(--font-family-body);
-    margin-top: 4px;
+    margin-top: var(--space-1);
   }
 
   .tech-list {
     margin: 0;
-    padding-left: 16px;
+    padding-left: var(--space-4);
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: var(--space-1);
     font-size: var(--font-size-base);
     font-family: var(--font-family-body);
     color: var(--muted-foreground);
@@ -189,12 +198,12 @@
   .tech-badge-row {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
-    margin-top: 4px;
+    gap: var(--space-2);
+    margin-top: var(--space-1);
   }
 
   .tech-badge {
-    padding: 4px 8px;
+    padding: var(--space-1) var(--space-2);
     border-radius: var(--radius-xl);
     background-color: var(--muted);
     color: var(--muted-foreground);
@@ -204,10 +213,10 @@
   }
 
   .code-block-shell {
-    margin-top: 6px;
+    margin-top: var(--space-2);
     border-radius: var(--radius-md);
     background-color: var(--sidebar);
-    padding: 10px 12px;
+    padding: var(--space-3);
     font-size: var(--font-size-sm);
     font-family: var(--font-family-body);
     color: var(--sidebar-foreground);
@@ -221,4 +230,3 @@
     font-family: 'IBM Plex Mono', 'Courier New', monospace;
   }
 </style>
-

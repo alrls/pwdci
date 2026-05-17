@@ -29,6 +29,8 @@
     --accent-foreground: #04263a;
     --destructive: #fee2e2;
     --destructive-foreground: #7f1d1d;
+    --input-error-bg: #fdf2f4;
+    --input-error-border: #fbc7d0;
     --warning: #fef3c7;
     --warning-foreground: #92400e;
     --card: #ffffff;
@@ -41,35 +43,44 @@
     --radius-md: 6px;
     --radius-lg: 8px;
     --radius-xl: 12px;
-    --font-family-body: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    --font-size-xs: 11px;
-    --font-size-sm: 12px;
-    --font-size-base: 14px;
-    --font-size-md: 16px;
-    --font-size-lg: 18px;
-    --font-size-xl: 20px;
-    --font-size-2xl: 24px;
+    /* Spacing scale – use for padding/margin/gap consistency */
+    --space-1: 2px;
+    --space-2: 6px;
+    --space-3: 10px;
+    --space-4: 14px;
+    --space-5: 18px;
+    --space-6: 22px;
+    --font-family-body:
+      'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI',
+      sans-serif;
+    --font-size-xs: 10px;
+    --font-size-sm: 11px;
+    --font-size-base: 13px;
+    --font-size-md: 15px;
+    --font-size-lg: 17px;
+    --font-size-xl: 19px;
+    --font-size-2xl: 22px;
     --font-weight-normal: 400;
     --font-weight-medium: 500;
     --font-weight-semibold: 600;
     --font-weight-bold: 700;
     font-family: var(--font-family-body);
-    font-size: 16px;
+    font-size: 14px;
     line-height: 1.5;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
-  /* Mobile - larger font sizes */
+  /* Mobile - slightly reduced from base */
   @media (max-width: 767px) {
     :root {
-      --font-size-xs: 13px;
-      --font-size-sm: 15px;
-      --font-size-base: 17px;
-      --font-size-md: 19px;
-      --font-size-lg: 21px;
-      --font-size-xl: 26px;
-      --font-size-2xl: 30px;
+      --font-size-xs: 10px;
+      --font-size-sm: 11px;
+      --font-size-base: 12px;
+      --font-size-md: 14px;
+      --font-size-lg: 16px;
+      --font-size-xl: 18px;
+      --font-size-2xl: 20px;
     }
   }
 
@@ -100,10 +111,10 @@
     font-family: var(--font-family-body);
     position: relative;
     overflow-x: hidden;
-    padding: 20px 24px 24px 24px;
+    padding: var(--space-4) var(--space-5);
     display: flex;
     flex-direction: column;
-    gap: 20px;
+    gap: var(--space-4);
     box-sizing: border-box;
   }
 </style>

@@ -7,10 +7,13 @@
     "./packages/*"
   ],
   "scripts": {
-    "test": "echo \"Error: no test specified, who needs tests after all?\" && exit 1"
+    "cli": "npm run cli --workspace=@pwdci/cli",
+    "dev": "npm run dev --workspace=@pwdci/ui",
+    "lint": "eslint . --fix",
+    "build": "npm run build --workspace=@pwdci/ui"
   },
-  "author": "",
-  "license": "ISC",
+  "author": "alrl",
+  "license": "MIT",
   "devDependencies": {
     "@eslint/js": "^9.29.0",
     "@typescript-eslint/parser": "^8.35.0",
