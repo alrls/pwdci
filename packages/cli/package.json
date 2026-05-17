@@ -1,0 +1,22 @@
+{
+  "name": "@pwdci/cli",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "type": "module",
+  "scripts": {
+    "cli": "node --experimental-strip-types src/index.ts",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "author": "",
+  "license": "ISC",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@pwdci/sdk": "*"
+  },
+  "devDependencies": {
+    "@types/node": "^25.3.0"
+  }
+}

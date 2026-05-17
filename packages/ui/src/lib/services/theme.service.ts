@@ -1,6 +1,19 @@
 import { type Theme, ThemeName } from '../types/theme';
 
+const lightTheme: Theme = {
+  backgroundGradient: '#f3f4f6',
+  cardBackground: '#ffffff',
+  inputBackground: '#f1f5f9',
+  inputText: '#1f2937',
+  placeholderColor: '#6b7280',
+  checkboxAccent: '#6366f1',
+  buttonBackground: '#e5e7eb',
+  buttonText: '#111827',
+  buttonHoverBackground: '#d1d5db',
+};
+
 const themes: Record<ThemeName, Theme> = {
+  system: lightTheme,
   dark: {
     backgroundGradient: '#1e1f24',
     cardBackground: '#292b31',
@@ -12,17 +25,7 @@ const themes: Record<ThemeName, Theme> = {
     buttonText: '#111827',
     buttonHoverBackground: '#fff',
   },
-  light: {
-    backgroundGradient: '#f3f4f6', // slightly darker than pure white
-    cardBackground: '#ffffff', // keep cards bright for contrast
-    inputBackground: '#f1f5f9', // tailwind slate-100
-    inputText: '#1f2937', // dark slate (better than pure black)
-    placeholderColor: '#6b7280', // slate-500
-    checkboxAccent: '#6366f1', // subtle indigo for accessibility
-    buttonBackground: '#e5e7eb', // slate-200 background
-    buttonText: '#111827', // slate-900
-    buttonHoverBackground: '#d1d5db', // slate-300 on hover
-  },
+  light: lightTheme,
 };
 
 export class ThemeService {

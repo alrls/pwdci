@@ -1,26 +1,32 @@
+/// <reference path="../randomart.d.ts" />
+
 import basex from 'base-x';
+import randomart from '@frostoven/randomart';
 
-import type { IEncryptionService } from '../types';
-import { ALPHABET } from './alphabet';
+import type {
+  Config,
+  EncryptionService,
+  Password,
+  PasswordConfig,
+} from '../interfaces.ts';
+import { ALPHABET } from './alphabet.ts';
 
-export class EncryptionServiceV1 implements IEncryptionService {
-  private readonly MIN_PASS_LENGTH = 16;
-  private readonly PASS_LENGTH_VAR = 8;
+const DEFAULT_ALGORITHM = 'SHA-256';
+const DEFAULT_PASSWORD_LENGTH = 16;
 
-  private async getHash(message: string) {
-    const messageUint8 = new TextEncoder().encode(message);
-    const messageHash = await window.crypto.subtle.digest(
-      'SHA-256',
-      messageUint8,
-    );
-    return new Uint8Array(messageHash);
+export class EncryptionServiceV1 implements EncryptionService {
+  private algorithm: AlgorithmIdentifier;
+  private cryptoApi: Crypto;
+
+  constructor(config: Config = {}) {
+    this.algorithm = config.algorithm || DEFAULT_ALGORITHM;
+    this.cryptoApi =
+      typeof window !== 'undefined' ? window.crypto : global.crypto;
   }
 
-  private toHex(hash: Uint8Array<ArrayBuffer>): string {
-    const hashHex = Array.from(hash)
-      .map((b) => b.toString(16).padStart(2, '0'))
-      .join('');
-    return hashHex;
+  private async getHash(message: string): Promise<ArrayBuffer> {
+    const encodedMessage = new TextEncoder().encode(message);
+    return this.cryptoApi.subtle.digest(this.algorithm, encodedMessage);
   }
 
   private toBaseX(hash: Uint8Array<ArrayBuffer>): string {
@@ -35,29 +41,58 @@ export class EncryptionServiceV1 implements IEncryptionService {
     }
   }
 
-  public async getPasswordFromCreds(secretPhrase: string, descriptor: string) {
+  public async buildPasswordFromCreds(
+    secretPhrase: string,
+    descriptor: string,
+    config: PasswordConfig = {},
+  ): Promise<Password> {
     if (!secretPhrase || !descriptor) {
       throw new Error("secretPhrase or/and descriptor aren't provided");
     }
 
+    const passwordLength = config.passwordLength ?? DEFAULT_PASSWORD_LENGTH;
+    const isPasswordLengthRandomized =
+      config.isPasswordLengthRandomized ?? true;
+
     secretPhrase = secretPhrase.trim();
     descriptor = descriptor.trim();
 
-    const phraseHash = await this.getHash(secretPhrase);
-    const compoundHash = await this.getHash(`${phraseHash}${descriptor}`);
-    const compoundHashBaseX = this.toBaseX(compoundHash);
+    const hexHash = await this.getHash(`${secretPhrase}${descriptor}`);
+    const uintHash = new Uint8Array(hexHash);
+    const passwordFull = this.toBaseX(uintHash);
 
-    const [modulus] = Array.from(compoundHash);
-    const passwordLength =
-      (modulus % this.PASS_LENGTH_VAR) + this.MIN_PASS_LENGTH;
-    return compoundHashBaseX.substring(0, passwordLength);
+    const [modulus] = Array.from(uintHash);
+    const passwordLengthRandomized = passwordLength + (modulus % 5);
+    const passwordShort = passwordFull.substring(
+      0,
+      isPasswordLengthRandomized
+        ? passwordLengthRandomized
+        : passwordLength,
+    );
+
+    return {
+      password: passwordShort,
+      passwordFull,
+      hash: hexHash,
+      uintHash,
+      hexStringHash: Array.from(uintHash).map((n) =>
+        Number(n).toString(16).padStart(2, '0'),
+      ),
+    };
   }
 
-  // getBiometricAuthApiStatus() {
-  //   return true;
-  // }
-
-  // fetchPhraseByBiometricAuth() {
-  //   return '';
-  // };
+  public async getRandomartFromCreds(
+    secretPhrase: string,
+    descriptor: string,
+    _config?: PasswordConfig,
+  ): Promise<string> {
+    const password = await this.buildPasswordFromCreds(
+      secretPhrase,
+      descriptor,
+    );
+    const art = randomart(
+      password.uintHash as Buffer<ArrayBufferLike>,
+    ) as string;
+    return art;
+  }
 }

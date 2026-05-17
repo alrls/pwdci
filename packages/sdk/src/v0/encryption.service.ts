@@ -1,6 +1,6 @@
-import { IEncryptionService } from '../types';
+import type { EncryptionService, Password, PasswordConfig } from '../interfaces.ts';
 
-export class EncryptionServiceV0 implements IEncryptionService {
+export class EncryptionServiceV0 implements EncryptionService {
   private PASS_LENGTH = 24;
 
   private async getHexHash(message: string) {
@@ -25,12 +25,31 @@ export class EncryptionServiceV0 implements IEncryptionService {
     );
   }
 
-  public async getPasswordFromCreds(secretPhrase: string, descriptor: string) {
+  public async buildPasswordFromCreds(
+    secretPhrase: string,
+    descriptor: string,
+    _config?: PasswordConfig,
+  ): Promise<Password> {
     if (secretPhrase && descriptor) {
       const combinedText = `${secretPhrase}${descriptor}`.trim();
       const hash = await this.getHexHash(combinedText);
-      return this.encodeHash(hash);
+      const password = this.encodeHash(hash);
+      return {
+        password,
+        passwordFull: password,
+        hash: new ArrayBuffer(),
+        uintHash: new Uint8Array(new ArrayBuffer()),
+        hexStringHash: Array.of(''),
+      };
     }
     throw new Error("secretPhrase or/and descriptor aren't provided");
+  }
+
+  public async getRandomartFromCreds(
+    secretPhrase: string,
+    descriptor: string,
+    _config?: PasswordConfig,
+  ): Promise<string> {
+    return '';
   }
 }

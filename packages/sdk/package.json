@@ -3,15 +3,17 @@
   "version": "1.0.0",
   "description": "",
   "main": "index.js",
+  "type": "module",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "author": "",
   "license": "ISC",
   "exports": {
-    ".": "./src/index.js"
+    ".": "./src/index.ts"
   },
   "dependencies": {
+    "@frostoven/randomart": "^1.3.2",
     "base-x": "^5.0.1"
   }
 }

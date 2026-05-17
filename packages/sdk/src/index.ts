@@ -1,1 +1,1 @@
-export { createInstance } from './create-instance';
+export { createInstance } from './create-instance.ts';
